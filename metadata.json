@@ -1,0 +1,6 @@
+{
+  "name": "AURKO",
+  "description": "Luxury editorial travel curation for India, Bangladesh, and international travellers. Discover quiet sanctuaries, hosted expeditions, and bespoke journeys.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
