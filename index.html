@@ -3,42 +3,72 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AURKO – Luxury Editorial Travel Across India, Bangladesh &amp; Beyond</title>
+    <link rel="icon" type="image/png" href="/assets/aistudio/AURKO-logo_Web_1cd4edc3.png" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/AURKO-logo_Web_1cd4edc3.png" />
+    <title>AURKO – Bilingual Travel Journal for Bangladesh &amp; India</title>
     <meta
       name="description"
-      content="Discover quiet luxury sanctuaries, curated aviation corridors, hosted expeditions, and travel dispatches with AURKO in English and Bengali."
+      content="Explore Bangladesh, India, and quieter destinations through honest place notes, seasonal guidance, and slow travel essays in English and Bangla."
     />
+    <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AURKO" />
-    <meta property="og:title" content="AURKO – Luxury Editorial Travel Across India, Bangladesh &amp; Beyond" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="AURKO – Bilingual Travel Journal for Bangladesh &amp; India" />
     <meta
       property="og:description"
-      content="Discover quiet luxury sanctuaries, curated aviation corridors, hosted expeditions, and travel dispatches with AURKO in English and Bengali."
+      content="Explore Bangladesh, India, and quieter destinations through honest place notes, seasonal guidance, and slow travel essays in English and Bangla."
     />
+    <meta property="og:image" content="/videos/sundarbans-poster.jpg" />
+    <meta property="og:logo" content="/assets/aistudio/AURKO-logo_Web_1cd4edc3.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AURKO – Luxury Editorial Travel Across India, Bangladesh &amp; Beyond" />
+    <meta name="twitter:title" content="AURKO – Bilingual Travel Journal for Bangladesh &amp; India" />
     <meta
       name="twitter:description"
-      content="Discover quiet luxury sanctuaries, curated aviation corridors, hosted expeditions, and travel dispatches with AURKO in English and Bengali."
+      content="Explore Bangladesh, India, and quieter destinations through honest place notes, seasonal guidance, and slow travel essays in English and Bangla."
     />
+    <meta name="twitter:image" content="/videos/sundarbans-poster.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <script type="application/ld+json">
+    <script type="application/ld+json" id="aurko-jsonld">
       {
         "@context": "https://schema.org",
-        "@type": "TravelAgency",
-        "name": "AURKO",
-        "description": "Luxury editorial travel curation for travellers across India, Bangladesh, and international destinations.",
-        "availableLanguage": ["English", "Bengali"],
-        "areaServed": ["India", "Bangladesh", "International"]
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "AURKO",
+            "alternateName": "অর্ক",
+            "description": "Explore Bangladesh, India, and quieter destinations through honest place notes, seasonal guidance, and slow travel essays in English and Bangla.",
+            "inLanguage": ["en", "bn"]
+          },
+          {
+            "@type": "Person",
+            "name": "Protyoy Habib Aurko",
+            "alternateName": "Aurko",
+            "email": "mailto:aurkoprotyoy@gmail.com",
+            "birthPlace": {
+              "@type": "Place",
+              "name": "Gaibandha, Bangladesh"
+            },
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Parul University",
+              "address": {
+                "@type": "PostalAddress",
+                "addressRegion": "Gujarat",
+                "addressCountry": "IN"
+              }
+            }
+          }
+        ]
       }
     </script>
   </head>
-  <body class="bg-[#FBF8F3] text-[#111C2D] antialiased selection:bg-[#C49A45]/25 selection:text-[#0B192C]">
+  <body class="bg-[#FFF8E9] text-[#111111] antialiased selection:bg-[#FFB52E]/40 selection:text-[#111111]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

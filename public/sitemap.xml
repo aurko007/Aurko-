@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Production sitemap intentionally awaiting a verified HTTPS production domain (VITE_SITE_URL).
+  Do NOT put localhost, staging, or AI Studio preview URLs here.
+  Set VITE_SITE_URL=https://your-verified-domain.com before building, or run:
+    VITE_SITE_URL=https://your-verified-domain.com npm run sitemap
+  Indexable public routes (7 total; 404 excluded):
+    - /
+    - /destinations
+    - /journal
+    - /stays-flights
+    - /hosted-trips
+    - /about
+    - /contact
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>

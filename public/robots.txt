@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Production sitemap URL intentionally omitted until VITE_SITE_URL is set to a verified HTTPS domain.

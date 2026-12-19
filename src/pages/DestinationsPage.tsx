@@ -1,244 +1,231 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
+import { ArrowRight, MapPin, Search, X } from 'lucide-react';
 import { Destination, Language, RegionKey } from '../types/travel';
 import { DESTINATIONS } from '../data/aurkoData';
 import { UI_COPY, t } from '../data/translations';
-import { EditorialReveal, MaskReveal, ParallaxPhoto } from '../components/MotionPrimitives';
 import { SafeMedia } from '../components/SafeMedia';
+import { AurkoColorRule } from '../components/AurkoMotifs';
+import { EditorialReveal, StaggerGroup, StaggerItem } from '../components/MotionPrimitives';
 
 interface DestinationsPageProps {
   lang: Language;
   onSelectDestination: (dest: Destination) => void;
+  onCurateRoute: (title: string, subject?: string) => void;
 }
 
-type FilterOption = 'all' | RegionKey;
+type RegionFilter = 'all' | RegionKey;
 
 export const DestinationsPage: React.FC<DestinationsPageProps> = ({
   lang,
   onSelectDestination,
+  onCurateRoute,
 }) => {
-  const [regionFilter, setRegionFilter] = useState<FilterOption>('all');
+  const [region, setRegion] = useState<RegionFilter>('all');
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return DESTINATIONS.filter((dest) => {
-      const matchesRegion = regionFilter === 'all' || dest.region === regionFilter;
-      if (!matchesRegion) return false;
+    return DESTINATIONS.filter((d) => {
+      if (region !== 'all' && d.region !== region) return false;
       if (!q) return true;
-      const searchable = [
-        dest.title.en,
-        dest.title.bn,
-        dest.subtitle.en,
-        dest.subtitle.bn,
-        dest.country.en,
-        dest.country.bn,
-        dest.bestSeason.en,
-        dest.bestSeason.bn,
+      const haystack = [
+        d.title.en,
+        d.title.bn,
+        d.country.en,
+        d.country.bn,
+        d.bestSeason.en,
+        d.bestSeason.bn,
+        d.summary.en,
+        d.summary.bn,
       ]
         .join(' ')
         .toLowerCase();
-      return searchable.includes(q);
+      return haystack.includes(q);
     });
-  }, [regionFilter, query]);
+  }, [region, query]);
 
-  const filterButtons: { id: FilterOption; label: string }[] = [
-    { id: 'all', label: t(UI_COPY.destinationsPage.filters.all, lang) },
-    { id: 'bangladesh', label: t(UI_COPY.destinationsPage.filters.bangladesh, lang) },
-    { id: 'india', label: t(UI_COPY.destinationsPage.filters.india, lang) },
-    { id: 'international', label: t(UI_COPY.destinationsPage.filters.international, lang) },
-  ];
-
-  const [leadDest, ...restDests] = filtered;
+  const filterKeys: RegionFilter[] = ['all', 'bangladesh', 'india', 'international'];
 
   return (
-    <div className="max-w-[1360px] mx-auto px-5 sm:px-10 py-16 md:py-24 space-y-16">
-      {/* Editorial Header */}
-      <EditorialReveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-10 border-b border-[#0B192C]/12">
-        <div className="lg:col-span-7 space-y-4">
-          <p className="text-xs tracking-[0.2em] uppercase text-[#9B7528] font-medium">
-            {lang === 'en' ? 'Atlas & Territories' : 'অঞ্চল ও মানচিত্র'}
-          </p>
-          <h1 className="font-serif text-4xl sm:text-6xl font-medium text-[#0B192C] leading-[1.04]">
-            {t(UI_COPY.destinationsPage.title, lang)}
-          </h1>
-        </div>
-        <p className="lg:col-span-5 text-base sm:text-lg text-[#0B192C]/75 leading-relaxed">
-          {t(UI_COPY.destinationsPage.subtitle, lang)}
-        </p>
-      </EditorialReveal>
-
-      {/* Refined Filter & Search Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div
-          role="group"
-          aria-label="Filter destinations by region"
-          className="inline-flex flex-wrap items-center gap-1.5 bg-[#F4EFE5] p-1 border border-[#0B192C]/10"
-        >
-          {filterButtons.map((btn) => {
-            const active = regionFilter === btn.id;
-            return (
-              <button
-                key={btn.id}
-                type="button"
-                onClick={() => setRegionFilter(btn.id)}
-                className={`px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-[#0B192C] text-[#FBF8F3]'
-                    : 'text-[#0B192C]/75 hover:text-[#0B192C]'
-                }`}
-              >
-                {btn.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="relative w-full md:w-80">
-          <Search
-            className="w-4 h-4 text-[#0B192C]/45 absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t(UI_COPY.destinationsPage.searchPlaceholder, lang)}
-            aria-label={t(UI_COPY.destinationsPage.searchPlaceholder, lang)}
-            className="w-full pl-7 pr-3 py-2.5 bg-transparent border-b border-[#0B192C]/25 text-sm text-[#0B192C] placeholder:text-[#0B192C]/45 focus:outline-none focus:border-[#0B192C]"
-          />
-        </div>
-      </div>
-
-      {/* Asymmetric Magazine Showcase */}
-      {filtered.length === 0 ? (
-        <div className="py-20 text-center bg-[#F4EFE5]/60 space-y-4">
-          <p className="text-base text-[#0B192C]/75">
-            {t(UI_COPY.destinationsPage.emptyState, lang)}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setRegionFilter('all');
-              setQuery('');
-            }}
-            className="px-6 py-3 bg-[#0B192C] text-[#FBF8F3] text-xs font-medium cursor-pointer"
-          >
-            {lang === 'en' ? 'Reset Filters' : 'ফিল্টার রিসেট করুন'}
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-24">
-          {/* Lead Wide Destination Feature */}
-          {leadDest && (
-            <article
-              onClick={() => onSelectDestination(leadDest)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onSelectDestination(leadDest);
-                }
-              }}
-              tabIndex={0}
-              role="button"
-              className="group cursor-pointer grid grid-cols-1 lg:grid-cols-12 items-center focus-visible:outline-2 focus-visible:outline-[#C49A45]"
-            >
-              <MaskReveal className="lg:col-span-8">
-                <div className="relative aspect-[16/10] overflow-hidden">
-                  {leadDest.image ? (
-                    <ParallaxPhoto
-                      src={leadDest.image}
-                      alt={t(leadDest.title, lang)}
-                      className="w-full h-full"
-                    />
-                  ) : (
-                    <SafeMedia
-                      alt={t(leadDest.title, lang)}
-                      plateVariant={leadDest.plateVariant}
-                      coordinates={leadDest.coordinates}
-                      aspectClass="aspect-[16/10]"
-                    />
-                  )}
-                </div>
-              </MaskReveal>
-
-              <div className="lg:col-span-5 lg:-ml-16 relative z-10 bg-[#F4EFE5] p-8 sm:p-11 mt-6 lg:mt-0 space-y-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#9B7528] font-medium">
-                  <span>{t(leadDest.regionLabel, lang)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{t(leadDest.bestSeason, lang)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{leadDest.coordinates}</span>
-                </div>
-                <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0B192C] group-hover:text-[#9B7528] transition-colors">
-                  {t(leadDest.title, lang)}
-                </h2>
-                <p className="text-sm sm:text-base text-[#0B192C]/80 leading-relaxed">
-                  {t(leadDest.summary, lang)}
-                </p>
-                <p className="font-serif italic text-base text-[#0B192C]/65 pt-2 border-t border-[#0B192C]/10">
-                  {t(leadDest.editorialNote, lang)}
-                </p>
-                <div className="pt-2 inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase font-medium text-[#0B192C]">
-                  <span>{t(UI_COPY.destinationsPage.openDossier, lang)}</span>
-                  <ArrowRight className="w-4 h-4 text-[#C49A45] transition-transform group-hover:translate-x-1" />
-                </div>
-              </div>
-            </article>
-          )}
-
-          {/* Secondary Asymmetric Two-Column Features */}
-          {restDests.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-20">
-              {restDests.map((dest, idx) => (
-                <article
-                  key={dest.id}
-                  onClick={() => onSelectDestination(dest)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      onSelectDestination(dest);
-                    }
-                  }}
-                  tabIndex={0}
-                  role="button"
-                  className={`group cursor-pointer space-y-5 focus-visible:outline-2 focus-visible:outline-[#C49A45] ${
-                    idx % 2 === 1 ? 'md:mt-14' : ''
-                  }`}
-                >
-                  <div className="relative overflow-hidden">
-                    <SafeMedia
-                      src={dest.image}
-                      alt={t(dest.title, lang)}
-                      plateVariant={dest.plateVariant}
-                      coordinates={dest.coordinates}
-                      aspectClass={idx % 3 === 0 ? 'aspect-[4/3]' : 'aspect-[16/11]'}
-                    />
-                  </div>
-                  <div className="space-y-2.5 pr-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#0B192C]/60 pb-2 border-b border-[#0B192C]/12">
-                      <span>
-                        {t(dest.regionLabel, lang)} · {t(dest.bestSeason, lang)}
-                      </span>
-                      <span className="tabular-nums">{t(dest.idealDuration, lang)}</span>
-                    </div>
-                    <h2 className="font-serif text-3xl font-semibold text-[#0B192C] group-hover:text-[#9B7528] transition-colors">
-                      {t(dest.title, lang)}
-                    </h2>
-                    <p className="text-sm sm:text-base text-[#0B192C]/75 leading-relaxed">
-                      {t(dest.summary, lang)}
-                    </p>
-                    <div className="pt-1 inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase font-medium text-[#0B192C]">
-                      <span>{t(UI_COPY.destinationsPage.openDossier, lang)}</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#C49A45] transition-transform group-hover:translate-x-1" />
-                    </div>
-                  </div>
-                </article>
-              ))}
+    <div className="bg-[#FFF8E9] text-[#111111] min-h-screen">
+      {/* Header */}
+      <section className="pt-14 pb-12 lg:pt-20 lg:pb-14 bg-[#F5ECD7] border-b border-[#111111]/12">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-10 space-y-5">
+          <EditorialReveal className="space-y-4 max-w-3xl">
+            <div className="flex items-center gap-3">
+              <AurkoColorRule className="h-1 w-14" />
+              <span className="text-xs font-semibold tracking-[0.14em] uppercase text-[#C20A11]">
+                {t(UI_COPY.destinationsPage.kicker, lang)}
+              </span>
             </div>
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-[#111111] leading-[1.1]">
+              {t(UI_COPY.destinationsPage.title, lang)}
+            </h1>
+            <p className="text-base sm:text-lg text-[#111111]/78 leading-relaxed">
+              {t(UI_COPY.destinationsPage.subtitle, lang)}
+            </p>
+          </EditorialReveal>
+
+          {/* Filters + Search */}
+          <div className="pt-4 flex flex-col md:flex-row md:items-center justify-between gap-4 border-t border-[#111111]/12">
+            <div
+              role="group"
+              aria-label={t(UI_COPY.destinationsPage.filtersAria, lang)}
+              className="flex flex-wrap items-center gap-x-6 gap-y-2"
+            >
+              {filterKeys.map((key) => {
+                const active = region === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setRegion(key)}
+                    className={`py-2 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'border-[#F20D16] text-[#111111]'
+                        : 'border-transparent text-[#111111]/62 hover:text-[#111111]'
+                    }`}
+                  >
+                    {t(UI_COPY.destinationsPage.filters[key], lang)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative w-full md:w-80">
+              <Search
+                className="w-4 h-4 text-[#111111]/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t(UI_COPY.destinationsPage.searchPlaceholder, lang)}
+                aria-label={t(UI_COPY.destinationsPage.searchPlaceholder, lang)}
+                className="w-full pl-10 pr-9 py-2.5 bg-[#FFF8E9] border border-[#111111]/20 text-sm text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:border-[#F20D16]"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label={t(UI_COPY.common.reset, lang)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#111111]/55 hover:text-[#111111] cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Grid */}
+      <section className="py-14 lg:py-20">
+        <div className="max-w-[1360px] mx-auto px-5 sm:px-10">
+          {filtered.length === 0 ? (
+            <div className="py-20 text-center space-y-5 border border-[#111111]/12 bg-[#F5ECD7]/60 px-6">
+              <p className="text-base text-[#111111]/78">
+                {t(UI_COPY.destinationsPage.emptyState, lang)}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setRegion('all');
+                  setQuery('');
+                }}
+                className="px-5 py-2.5 bg-[#111111] text-[#FFF8E9] text-sm font-semibold hover:bg-[#C20A11] transition-colors cursor-pointer"
+              >
+                {t(UI_COPY.destinationsPage.resetFilters, lang)}
+              </button>
+            </div>
+          ) : (
+            <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+              {filtered.map((dest) => (
+                <StaggerItem key={dest.id}>
+                  <article className="group h-full flex flex-col border-b border-[#111111]/14 pb-7">
+                    <button
+                      type="button"
+                      onClick={() => onSelectDestination(dest)}
+                      aria-label={t(dest.title, lang)}
+                      className="block w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F20D16] focus-visible:outline-offset-4"
+                    >
+                      <SafeMedia
+                        src={dest.image}
+                        alt={t(dest.title, lang)}
+                        plateVariant={dest.plateVariant}
+                        aspectClass="aspect-[4/3]"
+                        coordinates={dest.coordinates}
+                      />
+                      <div
+                        className="h-1 w-full"
+                        style={{ backgroundColor: dest.accentColor }}
+                        aria-hidden="true"
+                      />
+                    </button>
+
+                    <div className="pt-5 flex-1 flex flex-col space-y-3">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-[#111111]/66">
+                        <span className="inline-flex items-center gap-1 text-[#111111] font-semibold">
+                          <MapPin className="w-3.5 h-3.5 text-[#C20A11]" aria-hidden="true" />
+                          {t(dest.country, lang)}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{t(dest.bestSeason, lang)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{t(dest.idealDuration, lang)}</span>
+                      </div>
+
+                      <h2 className="font-serif text-2xl font-semibold text-[#111111] leading-snug">
+                        <button
+                          type="button"
+                          onClick={() => onSelectDestination(dest)}
+                          className="text-left group-hover:text-[#C20A11] transition-colors cursor-pointer"
+                        >
+                          {t(dest.title, lang)}
+                        </button>
+                      </h2>
+
+                      <p className="text-sm text-[#111111]/78 leading-relaxed">
+                        {t(dest.subtitle, lang)}
+                      </p>
+
+                      <p className="text-xs text-[#111111]/68 leading-relaxed border-l-2 border-[#111111]/20 pl-3 line-clamp-2">
+                        {t(dest.considerations, lang)}
+                      </p>
+
+                      <div className="mt-auto pt-4 flex items-center justify-between gap-4">
+                        <button
+                          type="button"
+                          onClick={() => onSelectDestination(dest)}
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111111] hover:text-[#C20A11] transition-colors cursor-pointer"
+                        >
+                          <span>{t(UI_COPY.destinationsPage.openDossier, lang)}</span>
+                          <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onCurateRoute(
+                              t(dest.title, lang),
+                              lang === 'bn' ? 'গন্তব্য নিয়ে প্রশ্ন' : 'General Destination Question'
+                            )
+                          }
+                          className="text-xs font-semibold text-[#08658E] hover:text-[#111111] underline underline-offset-4 transition-colors cursor-pointer"
+                        >
+                          {t(UI_COPY.common.enquireShort, lang)}
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                </StaggerItem>
+              ))}
+            </StaggerGroup>
           )}
         </div>
-      )}
+      </section>
     </div>
   );
 };
